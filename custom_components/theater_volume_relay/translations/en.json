@@ -1,0 +1,20 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Theater Volume Relay",
+        "data": {
+          "host": "TV IP address",
+          "psk": "TV Pre-Shared Key",
+          "receiver": "Receiver",
+          "cap": "Highest receiver volume"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The TV refused the key",
+      "cannot_connect": "Could not reach the TV"
+    },
+    "abort": { "already_configured": "Already set up for this TV" }
+  }
+}
