@@ -23,6 +23,7 @@ from .const import (
     INTERVAL,
     MAX_STEPS,
     RECEIVER_SCALE,
+    SHORT_OUTAGE,
     STARTUP_QUIET_POLLS,
     STARTUP_SECONDS,
 )
@@ -49,7 +50,7 @@ async def _relay(hass: HomeAssistant, tv: Bravia, config) -> None:
     receiver = config[CONF_RECEIVER]
     cap = config[CONF_CAP]
     armed = False  # the first reading after idle or an error is only reset
-    failing = False
+    failed_at = None  # when the current dropout began
     quiet = 0  # polls in a row with the TV at the baseline
     while True:
         state = hass.states.get(receiver)
@@ -64,6 +65,11 @@ async def _relay(hass: HomeAssistant, tv: Bravia, config) -> None:
             continue
         try:
             volume = await tv.speaker_volume()
+            if failed_at is not None:
+                down = (dt_util.utcnow() - failed_at).total_seconds()
+                _LOGGER.warning("TV volume relay resumed after %.1f s", down)
+                armed = armed and down < SHORT_OUTAGE
+                failed_at = None
             if volume is not None and volume != BASELINE:
                 steps = notches(volume, BASELINE, MAX_STEPS) if armed else 0
                 age = (dt_util.utcnow() - state.last_changed).total_seconds()
@@ -80,13 +86,11 @@ async def _relay(hass: HomeAssistant, tv: Bravia, config) -> None:
             elif volume == BASELINE:
                 quiet += 1
             armed = True
-            failing = False
             await asyncio.sleep(INTERVAL)
         except (BraviaError, ClientError, TimeoutError) as err:
-            if not failing:
-                _LOGGER.warning("TV volume relay paused: %s", err)
-                failing = True
-            armed = False
+            if failed_at is None:
+                _LOGGER.warning("TV volume relay paused: %r", err)
+                failed_at = dt_util.utcnow()
             quiet = 0
             await asyncio.sleep(ERROR_INTERVAL)
         except Exception:  # keep the loop alive; a dead loop is a silent failure

@@ -13,4 +13,5 @@ STARTUP_QUIET_POLLS = 10  # about 1 s at the baseline before a press counts then
 INTERVAL = 0.1
 IDLE_INTERVAL = 1.0
 ERROR_INTERVAL = 2.0
+SHORT_OUTAGE = 10  # seconds; presses made during a shorter dropout are still relayed
 BLOCKED_SOURCES = (None, "", "HDMI eARC")
