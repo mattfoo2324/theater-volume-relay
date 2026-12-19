@@ -9,3 +9,6 @@ Disable the integration to roll back.
 
 For 90 s after the receiver turns on, a press only counts once the TV has stayed at the baseline for about a
 second, and each off-baseline reading is logged. This stops a slow-starting TV from stepping the volume down.
+
+A dropout in talking to the TV is logged when it starts and when it ends. A press made during a dropout shorter
+than 10 s is still relayed.
