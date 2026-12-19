@@ -6,3 +6,6 @@ into one receiver volume step, and puts the TV back to the baseline.
 
 The TV needs IP control with a Pre-Shared Key. The key is entered in Home Assistant, never stored here.
 Disable the integration to roll back.
+
+For 90 s after the receiver turns on, a press only counts once the TV has stayed at the baseline for about a
+second, and each off-baseline reading is logged. This stops a slow-starting TV from stepping the volume down.
